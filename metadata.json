@@ -1,0 +1,8 @@
+{
+  "name": "Sabedoria Infinita AI",
+  "description": "Uma plataforma completa de inteligência artificial para chat, geração de imagens e criação de vídeos curtos, tudo de forma gratuita e acessível.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
