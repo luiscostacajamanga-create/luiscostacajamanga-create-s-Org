@@ -4,7 +4,7 @@ import { Wand2, Download, Loader2, LayoutGrid, Square, Columns, Image as ImageIc
 import { GeminiService } from '../services/geminiService';
 import { Creation } from '../types';
 
-type AspectRatioType = "1:1" | "4:3" | "16:9";
+type AspectRatioType = "1:1" | "4:3" | "16:9" | "1:4" | "1:8" | "4:1" | "8:1";
 
 const ImageView: React.FC = () => {
   const [prompt, setPrompt] = useState('');
@@ -15,7 +15,7 @@ const ImageView: React.FC = () => {
   // Load preferred aspect ratio on mount
   useEffect(() => {
     const savedRatio = localStorage.getItem('preferredAspectRatio') as AspectRatioType;
-    if (savedRatio && ["1:1", "4:3", "16:9"].includes(savedRatio)) {
+    if (savedRatio && ["1:1", "4:3", "16:9", "1:4", "1:8", "4:1", "8:1"].includes(savedRatio)) {
       setAspectRatio(savedRatio);
     }
   }, []);
@@ -61,8 +61,8 @@ const ImageView: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="mb-8">
-        <h2 className="text-2xl font-bold font-outfit gradient-text">Criador de Imagens</h2>
-        <p className="text-sm text-slate-400">Transforme suas ideias em arte digital instantânea.</p>
+        <h2 className="text-2xl font-bold font-outfit gradient-text">Criador de Imagens Pro</h2>
+        <p className="text-sm text-slate-400">Geração de alta fidelidade com o modelo Gemini 3.1 Flash Image.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
@@ -80,24 +80,28 @@ const ImageView: React.FC = () => {
 
           <div className="space-y-3">
             <label className="text-sm font-semibold text-slate-300">Formato (Aspect Ratio)</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-4 gap-2">
               {[
-                { id: "1:1", label: "Quadrado", icon: Square },
-                { id: "4:3", label: "Clássico", icon: LayoutGrid },
-                { id: "16:9", label: "Widescreen", icon: Columns },
+                { id: "1:1", label: "1:1", icon: Square },
+                { id: "4:3", label: "4:3", icon: LayoutGrid },
+                { id: "16:9", label: "16:9", icon: Columns },
+                { id: "1:4", label: "1:4", icon: Square },
+                { id: "1:8", label: "1:8", icon: Square },
+                { id: "4:1", label: "4:1", icon: Square },
+                { id: "8:1", label: "8:1", icon: Square },
               ].map((item) => (
                 <button
                   key={item.id}
                   onClick={() => handleAspectRatioChange(item.id as AspectRatioType)}
                   className={`
-                    flex flex-col items-center gap-2 p-3 rounded-xl border transition-all
+                    flex flex-col items-center gap-1 p-2 rounded-xl border transition-all
                     ${aspectRatio === item.id 
                       ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400' 
                       : 'border-white/5 bg-slate-900 text-slate-500 hover:border-white/20'}
                   `}
                 >
-                  <item.icon className="w-5 h-5" />
-                  <span className="text-[10px] font-bold uppercase">{item.label}</span>
+                  <item.icon className="w-4 h-4" />
+                  <span className="text-[9px] font-bold">{item.label}</span>
                 </button>
               ))}
             </div>

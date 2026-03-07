@@ -10,6 +10,7 @@ export enum View {
 export interface Message {
   role: 'user' | 'model';
   content: string;
+  sources?: { title: string; uri: string }[];
 }
 
 export interface Creation {

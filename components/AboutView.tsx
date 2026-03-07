@@ -18,8 +18,8 @@ const AboutView: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
         {[
           {
-            title: "Conhecimento Gratuito",
-            desc: "Acesse o Gemini 3 Flash para tirar dúvidas, estudar e criar conteúdos sem custo.",
+            title: "Inteligência Superior",
+            desc: "Acesse o Gemini 3.1 Pro, a IA mais avançada do mundo, com raciocínio profundo e busca em tempo real.",
             icon: Zap
           },
           {

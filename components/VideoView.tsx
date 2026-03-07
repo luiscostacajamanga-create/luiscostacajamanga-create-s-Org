@@ -126,10 +126,10 @@ const VideoView: React.FC = () => {
           <div className="p-4 bg-indigo-500/5 rounded-2xl border border-indigo-500/10">
             <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-2">Informação do Modelo</h4>
             <ul className="text-xs text-slate-400 space-y-1">
-              <li>• Modelo: Veo 3.1 Fast</li>
-              <li>• Resolução: 720p HD</li>
+              <li>• Modelo: Veo 3.1 Pro</li>
+              <li>• Resolução: 1080p Full HD</li>
               <li>• Duração: 5-15 segundos</li>
-              <li>• Formato: Vertical (9:16)</li>
+              <li>• Formato: Widescreen (16:9)</li>
             </ul>
           </div>
 
@@ -146,7 +146,7 @@ const VideoView: React.FC = () => {
           </button>
         </div>
 
-        <div className="relative aspect-[9/16] bg-slate-900 rounded-3xl border border-white/10 overflow-hidden flex items-center justify-center group max-h-[600px] mx-auto w-full md:w-auto">
+        <div className="relative aspect-video bg-slate-900 rounded-3xl border border-white/10 overflow-hidden flex items-center justify-center group w-full">
           {isGenerating ? (
             <div className="flex flex-col items-center gap-6 p-8 text-center">
               <div className="relative">

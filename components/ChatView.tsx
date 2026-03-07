@@ -24,6 +24,10 @@ const ChatView: React.FC = () => {
     setInput('');
     setIsLoading(true);
 
+    // Create a placeholder for the AI message that will be updated during streaming
+    const aiMessagePlaceholder: Message = { role: 'model', content: '' };
+    setMessages(prev => [...prev, aiMessagePlaceholder]);
+
     try {
       const history = messages.map(m => ({
         role: m.role,
@@ -31,15 +35,37 @@ const ChatView: React.FC = () => {
       }));
       history.push({ role: 'user', parts: [{ text: input }] });
 
-      const response = await GeminiService.chat(history);
-      const aiMessage: Message = { role: 'model', content: response || 'Desculpe, não consegui processar sua resposta.' };
-      setMessages(prev => [...prev, aiMessage]);
+      let fullResponse = '';
+      let currentSources: { title: string; uri: string }[] | undefined = undefined;
+      const stream = GeminiService.chatStream(history);
+      
+      for await (const chunk of stream) {
+        if (chunk) {
+          fullResponse += chunk.text || '';
+          if (chunk.sources) {
+            currentSources = chunk.sources;
+          }
+          setMessages(prev => {
+            const newMessages = [...prev];
+            newMessages[newMessages.length - 1] = { 
+              role: 'model', 
+              content: fullResponse,
+              sources: currentSources
+            };
+            return newMessages;
+          });
+        }
+      }
     } catch (error) {
       console.error(error);
-      setMessages(prev => [...prev, { 
-        role: 'model', 
-        content: 'Ocorreu um erro ao conectar com a sabedoria infinita. Tente novamente mais tarde.' 
-      }]);
+      setMessages(prev => {
+        const newMessages = [...prev];
+        newMessages[newMessages.length - 1] = { 
+          role: 'model', 
+          content: 'Ocorreu um erro ao conectar com a sabedoria infinita. Tente novamente mais tarde.' 
+        };
+        return newMessages;
+      });
     } finally {
       setIsLoading(false);
     }
@@ -96,6 +122,28 @@ const ChatView: React.FC = () => {
                 </span>
               </div>
               <p className="whitespace-pre-wrap">{msg.content}</p>
+              
+              {msg.sources && msg.sources.length > 0 && (
+                <div className="mt-4 pt-3 border-t border-white/10">
+                  <p className="text-[10px] uppercase font-bold tracking-wider opacity-40 mb-2">Fontes de Pesquisa:</p>
+                  <div className="flex flex-wrap gap-2">
+                    {Array.from(new Set(msg.sources.map(s => s.uri))).map(uri => {
+                      const source = msg.sources?.find(s => s.uri === uri);
+                      return (
+                        <a 
+                          key={uri}
+                          href={uri}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-2 py-1 transition-colors flex items-center gap-1 max-w-[200px] truncate"
+                        >
+                          <span className="truncate">{source?.title}</span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         ))}
@@ -103,9 +151,18 @@ const ChatView: React.FC = () => {
         {isLoading && (
           <div className="flex gap-4 justify-start">
             <div className="bg-slate-800/50 border border-white/5 text-slate-200 rounded-2xl rounded-tl-none px-5 py-3 shadow-lg">
-               <div className="flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
-                <span className="text-[10px] uppercase font-bold tracking-wider opacity-60">Sabedoria AI está pensando...</span>
+               <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="flex gap-1">
+                    <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                    <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                    <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce"></div>
+                  </div>
+                  <span className="text-[10px] uppercase font-bold tracking-wider opacity-60">Sintonizando Sabedoria Infinita...</span>
+                </div>
+                <div className="h-1 w-32 bg-white/5 rounded-full overflow-hidden">
+                  <div className="h-full bg-indigo-500/50 w-full animate-[shimmer_2s_infinite]"></div>
+                </div>
               </div>
             </div>
           </div>
